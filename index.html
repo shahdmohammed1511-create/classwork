@@ -13,9 +13,10 @@ h2{margin:0 0 8px;font-size:40px;text-align:center}
 .wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}
 th,td{border:1px solid var(--line);padding:5px;text-align:center}th{background:var(--main);color:#fff}
 td.n{text-align:left;overflow-wrap:anywhere}th:nth-child(2){text-align:left}
-@media screen and (max-width:600px){body{font-size:13px}main{padding:6px}th,td{padding:4px 2px}th:first-child,td:first-child{width:24px}th:nth-child(n+3),td:nth-child(n+3){width:92px}.c{gap:2px}.c button{padding:0;width:30px;min-width:30px;height:36px;font-size:17px}.c b{min-width:20px;font-size:16px}nav{display:grid;grid-template-columns:repeat(4,1fr)}h2{font-size:32px}}.c{display:flex;gap:4px;justify-content:center;align-items:center;direction:ltr}
-.c button{padding:3px 9px;min-width:30px}.c b{min-width:22px;font-size:17px}
+@media screen and (max-width:600px){body{font-size:13px}main{padding:6px}th,td{padding:4px 2px}th:first-child,td:first-child{width:24px}th:nth-child(n+3),td:nth-child(n+3){width:92px}.c{gap:2px}.c button{padding:0;width:36px;min-width:36px;height:40px;font-size:21px}.c b{min-width:24px;font-size:17px}nav{display:grid;grid-template-columns:repeat(4,1fr)}h2{font-size:32px}}.c{display:flex;gap:6px;justify-content:center;align-items:center;direction:ltr}
+.c button{padding:5px 12px;min-width:40px;height:42px;font-size:20px;font-weight:800}.c b{min-width:26px;font-size:18px}
 .p b,.p button:last-child{color:var(--plus)}.m b,.m button:last-child{color:var(--minus)}
+.total{font-size:18px;font-weight:800}
 section{display:none}section.on{display:block}
 @media print{:root{--bg:#fff;--card:#fff;--ink:#000;--line:#777}nav,.bar,.c button{display:none}body{background:#fff}main{padding:0}
 body.all section{display:block;break-after:page}body.all section:last-child{break-after:auto}th{color:#000;background:#ddd}td{padding:3px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -29,14 +30,18 @@ const $=id=>document.getElementById(id),status=t=>$('st').textContent=t,KEY='sco
 const el=(t,p,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p&&p.append(e);return e};
 function val(c,i,k){return S[c]?.[i]?.[k]||0}
 function paint(){document.querySelectorAll('[data-k]').forEach(b=>{const[c,i,k]=b.dataset.k.split('|');b.textContent=val(c,i,k)});
+ document.querySelectorAll('[data-total]').forEach(b=>{const[c,i]=b.dataset.total.split('|');b.textContent=val(c,i,'p')-val(c,i,'m')});
  document.querySelectorAll('.c button,#reset').forEach(b=>b.disabled=!ready)}
 for(const c of names){const t=el('button',$('tabs'),c);t.onclick=()=>show(c);t.id='t'+c;
  const s=el('section',$('out'));s.id='s'+c;el('h2',s,c);const tb=el('table',el('div',s));tb.parentNode.className='wrap';
- const h=el('tr',el('thead',tb));['No','Student Name','Bonus','Minus'].forEach(x=>el('th',h,x));const body=el('tbody',tb);
+ const h=el('tr',el('thead',tb));['No','Student Name','Bonus','Minus','Total'].forEach(x=>el('th',h,x));const body=el('tbody',tb);
  D[c].forEach((n,i)=>{const r=el('tr',body);el('td',r,i+1);el('td',r,n).className='n';
   for(const k of['p','m']){const w=el('div',el('td',r));w.className='c '+k;
-   const less=el('button',w,'↶');less.title='Undo';const num=el('b',w);num.dataset.k=c+'|'+i+'|'+k;const more=el('button',w,'+');
-   less.onclick=()=>change(c,i,k,-1);more.onclick=()=>change(c,i,k,1)}})}
+   const num=el('b',w);num.dataset.k=c+'|'+i+'|'+k;
+   const action=el('button',w,k==='p'?'+':'−');
+   action.title=k==='p'?'Add bonus':'Add minus';
+   action.onclick=()=>change(c,i,k,1)}
+  const total=el('b',el('td',r));total.className='total';total.dataset.total=c+'|'+i})}
 function show(c){cur=c;names.forEach(n=>{$('t'+n).classList.toggle('on',n==c);$('s'+n).classList.toggle('on',n==c)});armed=0;$('reset').textContent='Reset class'}
 function change(c,i,k,d){if(!ready)return;((S[c]??={})[i]??={})[k]=Math.max(0,val(c,i,k)+d);paint();save(c)}
 const timers={},chain={},dirty={};
